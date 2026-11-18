@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),P=require('./dist/engine.js'),L=require('./dist/learning.js');
+const runs=Array.from({length:160},(_,i)=>P.generateRun(i+1,{faults:P.scenario(i+1)}).run);
+const rf=runs[48],a=L.assess(rf,runs);
+assert.equal(a.n,24);assert(a.rows.find(r=>r.key==='rf').abnormal);
+assert(a.reference_ids.every(id=>runs.find(r=>r.id===id).completed_at<rf.started_at));
+assert.deepEqual(a,L.assess(rf,runs.slice(0,49)));
+assert.equal(L.assess(runs[0],runs).status,'기준 이력 부족');
+const missing=P.generateRun(301,{faults:['rf','missing'],start:'2026-11-17T00:00:00Z'}).run;
+assert.equal(L.assess(missing,runs).status,'센서 결측 · 판단 보류');
+const out=runs.slice(48).map(r=>({run_id:r.id,...L.assess(r,runs)}));
+const normal=out.filter(x=>P.scenario(runs.findIndex(r=>r.id===x.run_id)+1).length===0);
+const result={simulation:true,tested:out.length,normal_runs:normal.length,normal_flagged:normal.filter(x=>x.rows.some(r=>r.abnormal)).length,rf_case:a.rows.find(r=>r.key==='rf'),method:a.method,limitation:'정상 기준 학습 이상탐지의 합성 시나리오 회귀 검증. 실장비 정확도 또는 원인 분류 정확도가 아님.'};
+require('node:fs').writeFileSync('./dist/data/learning-validation.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
