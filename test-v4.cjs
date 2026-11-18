@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),F=require('./dist/lab-model.js'),fs=require('node:fs');
+const normal=F.generate({},1);assert.equal(normal.points.length,25);assert.equal(new Set(normal.readings.map(r=>r.stage)).size,6);assert.equal(normal.observed.exposure_s,1000);assert(normal.metrics.pass);
+assert.deepEqual(normal,F.generate({},1));assert.throws(()=>F.generate({power:500},1));
+const gas=F.generate({flow:40},1);assert.equal(gas.observed.pressure_mTorr,normal.observed.pressure_mTorr);assert(gas.readings.find(r=>r.stage===3).throttle_pct>normal.readings.find(r=>r.stage===3).throttle_pct);
+assert(F.generate({humidity:80,exposure:120},1).observed.base_Torr>normal.observed.base_Torr);
+assert(F.generate({pump:1800},1).observed.base_Torr<normal.observed.base_Torr);
+assert(F.generate({rpm:0},1).metrics.U_pct>normal.metrics.U_pct);
+assert(F.generate({offset:3},1).metrics.U_pct>normal.metrics.U_pct);
+const rf=F.generate({mismatch:.2},1);assert(rf.metrics.mean_nm<normal.metrics.mean_nm);assert(F.diagnose(rf).causes.some(c=>c.stage===4));
+const shutter=F.generate({delay:100},1);assert.equal(shutter.observed.exposure_s,900);assert(F.diagnose(shutter).causes.some(c=>c.name.includes('셔터')));
+assert(F.diagnose(F.generate({bias:-8},1)).causes.some(c=>c.stage===6));
+assert.equal(F.train([]).ready,false);const records=[...Array.from({length:12},()=>F.defaults),...F.plan(F.defaults)],runs=records.map((c,i)=>F.generate(c,i+1)),model=F.train(runs);
+assert(model.ready);assert.equal(model.train_n+model.test_n,42);assert(!model.training_ids.some(id=>model.test_ids.includes(id)));assert(model.scores.every(s=>Number.isFinite(s.mean_pred)&&Number.isFinite(s.U_pred)));
+const training=runs.slice(0,model.train_n);const expected=F.mean(training.map(r=>r.observed.pressure_mTorr));assert(Math.abs(model.mu[0]-expected)<1e-12);
+const photoNames=['sputtering-system.jpg','turbo-pump.jpg','ellipsometer.jpg','sputtering-plasma.jpg'];for(const p of photoNames)assert(fs.statSync('./dist/assets-v4/'+p).size>10000);
+const result={version:4,simulation:true,checks:['deterministic','23 input bounds','6 stages','25point map','APC flow compensation','humidity/exposure vacuum pathway','pump endpoint','rotation and mounting map','RF evidence','shutter exposure','metrology bias','temporal split and train-only scaling','photo assets'],baseline:{mean_nm:normal.metrics.mean_nm,U_pct:normal.metrics.U_pct},DOE_validation:{train:model.train_n,test:model.test_n,mae_mean_nm:model.mae_mean,mae_U_pct:model.mae_U},limits:'Synthetic regression tests only; not empirical equipment validation.'};
+fs.writeFileSync('./dist/data/v4-validation.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));

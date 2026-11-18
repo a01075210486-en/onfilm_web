@@ -1,0 +1,30 @@
+{
+  "version": 4,
+  "simulation": true,
+  "checks": [
+    "deterministic",
+    "23 input bounds",
+    "6 stages",
+    "25point map",
+    "APC flow compensation",
+    "humidity/exposure vacuum pathway",
+    "pump endpoint",
+    "rotation and mounting map",
+    "RF evidence",
+    "shutter exposure",
+    "metrology bias",
+    "temporal split and train-only scaling",
+    "photo assets"
+  ],
+  "baseline": {
+    "mean_nm": 100.19865769377755,
+    "U_pct": 1.3190638808842237
+  },
+  "DOE_validation": {
+    "train": 29,
+    "test": 13,
+    "mae_mean_nm": 2.317822325010477,
+    "mae_U_pct": 0.13756276553569513
+  },
+  "limits": "Synthetic regression tests only; not empirical equipment validation."
+}

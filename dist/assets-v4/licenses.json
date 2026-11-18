@@ -1,0 +1,62 @@
+[
+  {
+    "file": "sputtering-system.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sputtering_system.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Sputtering_system.jpg/1280px-Sputtering_system.jpg",
+    "author": "a13ean",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Wikimedia resized JPEG; website may display crop, zoom and separate educational motion overlays. Adapted photo presentations retain the original license.",
+    "note": "Cornell AJA system; external equipment example, not ONFILM model",
+    "sha256": "b2748bd4e84c38f1255228428d4c977f6c084c82206a861c1c82f7e3a6b99322",
+    "bytes": 312870
+  },
+  {
+    "file": "turbo-pump.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Turbomolecular_Pump.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Turbomolecular_Pump.jpg/960px-Turbomolecular_Pump.jpg",
+    "author": "Michael Pereckas",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "changes": "Wikimedia resized JPEG; website may display crop, zoom and separate educational motion overlays. Adapted photo presentations retain the original license.",
+    "note": "Turbomolecular pump photograph",
+    "sha256": "9ffc378fbbba5165b4140e0162e32e661828d22de9dff60cc845a6a83c89f14e",
+    "bytes": 236000
+  },
+  {
+    "file": "ellipsometer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ellipsometer_at_LAAS.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Ellipsometer_at_LAAS.jpg/1280px-Ellipsometer_at_LAAS.jpg",
+    "author": "Guillaume Paumier",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Wikimedia resized JPEG; website may display crop, zoom and separate educational motion overlays. Adapted photo presentations retain the original license.",
+    "note": "LAAS-CNRS ellipsometer; example apparatus",
+    "sha256": "a76782db0170a21d0eb937e57457655b3673b6cf78d6796075f72466227c3423",
+    "bytes": 146153
+  },
+  {
+    "file": "sputtering-plasma.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sputtering_plasma.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Sputtering_plasma.jpg/960px-Sputtering_plasma.jpg",
+    "author": "Mario Geiger",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Wikimedia resized JPEG; website may display crop, zoom and separate educational motion overlays. Adapted photo presentations retain the original license.",
+    "note": "EPFL sputtering plasma; material and RF configuration not specified",
+    "sha256": "99e42ab33ceabf0116e1681b1b2eab39c16b7706d6f66d3fff9244ffac1a77d7",
+    "bytes": 133338
+  },
+  {
+    "file": "magnetron-source.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Magnetron_sputtering_source.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Magnetron_sputtering_source.jpg/1280px-Magnetron_sputtering_source.jpg",
+    "author": "Inmodus",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Wikimedia resized JPEG; website may display crop, zoom and separate educational motion overlays. Adapted photo presentations retain the original license.",
+    "note": "Magnetron source photograph; no specific SiO2 recipe implied",
+    "sha256": "c6a34f0dcd1699e790425bf070e2b6d29fd53cf11a00a4c844955d03a6c34111",
+    "bytes": 75691
+  }
+]
