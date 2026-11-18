@@ -1,0 +1,41 @@
+[
+  {
+    "file": "wafer-tweezers.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pince-a-wafer.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Pince-a-wafer.jpg/960px-Pince-a-wafer.jpg",
+    "author": "Jérôme; color/contrast revision by RoB",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "changes": "Official Wikimedia thumbnail; website may crop for layout. Photo derivatives retain CC BY-SA 3.0.",
+    "note": "실제 웨이퍼 핀셋 사진. 장입 전 취급 도구 참고이며, 챔버 내부나 실제 SiO₂ 증착 장입 장면은 아님.",
+    "stage": "loading",
+    "bytes": 70549,
+    "sha256": "a8a80a27b11cabac50582a5c9e4f429401daf2fe525d591123fd50a4a4495a2d"
+  },
+  {
+    "file": "gas-regulator.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gas_regulator.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Gas_regulator.jpg/960px-Gas_regulator.jpg",
+    "author": "Rifleman 82",
+    "license": "Public domain",
+    "license_url": "https://commons.wikimedia.org/wiki/File:Gas_regulator.jpg#Licensing",
+    "changes": "Official Wikimedia thumbnail; website may crop for layout.",
+    "note": "실제 질소(N₂) 실린더의 감압기·니들 밸브 사진. 가스 공급 하드웨어의 비교 참고이며 Ar 라인 또는 MFC 사진이 아님.",
+    "stage": "argon-reference",
+    "bytes": 86126,
+    "sha256": "f2d7cc8d33fe0d468da1493719410e211ed07e42610a65b03e593cc73d66438f"
+  },
+  {
+    "file": "argon-cylinders.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bottles_of_argon_gas_in_CERN.jpg",
+    "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Bottles_of_argon_gas_in_CERN.jpg/960px-Bottles_of_argon_gas_in_CERN.jpg",
+    "author": "Unnerving duck",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "changes": "Official Wikimedia thumbnail; website may crop for layout. Photo derivatives retain CC BY-SA 4.0.",
+    "note": "CERN의 실제 아르곤 실린더 사진. Ar 공급원 참고이며 반도체용 순도, MFC 또는 특정 PVD 장비 라인을 나타내지는 않음.",
+    "stage": "argon",
+    "bytes": 450707,
+    "sha256": "869a8fc5cc566329b00d4d772189312db4e6ab5fafe901e5d41a6ce5c1e95515"
+  }
+]

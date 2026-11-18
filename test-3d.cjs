@@ -1,0 +1,5 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+let callback,draws=0;const gradient={addColorStop(){}};const ctx=new Proxy({createRadialGradient:()=>gradient,measureText:t=>({width:t.length*6})},{get:(o,k)=>o[k]||((...a)=>{for(const n of a)if(typeof n==='number')assert(Number.isFinite(n));draws++}),set:(o,k,v)=>(o[k]=v,true)});
+const env={window:{},matchMedia:()=>({matches:false}),devicePixelRatio:1,requestAnimationFrame:f=>callback=f,Math};vm.createContext(env);vm.runInContext(fs.readFileSync('dist/process-3d.js','utf8'),env);
+for(let stage=0;stage<6;stage++){const canvas={getContext:()=>ctx,getBoundingClientRect:()=>({width:600,height:410}),setPointerCapture(){}};const v=env.window.Process3D.mount(canvas,stage);for(let k=0;k<3;k++){v.setFrame(k);callback(100+k*100);v.pause(true);callback(450+k*100);v.pause(false)}canvas.onkeydown({key:'ArrowRight',preventDefault(){}});canvas.onwheel({deltaY:100,preventDefault(){}});v.reset();v.destroy()}
+assert(draws>1000);console.log('PASS: six 3D scenes × three frames, finite projected geometry, pause, camera, zoom and disposal.');
