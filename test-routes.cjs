@@ -5,7 +5,7 @@ for(const route of routes){
  const view=node();Object.defineProperty(view,'innerHTML',{set(v){html=v},get(){return html}});
  const document={querySelector(sel){if(sel==='#view')return view;if(sel.startsWith('#')&&!html.includes('id="'+sel.slice(1)+'"'))return null;return nodes[sel]||(nodes[sel]=node())},querySelectorAll(){return []},createElement:node,body:{append(){}}};
  const env={console,document,location:{hash:'#/'+route},localStorage:{getItem:()=>null},fetch:()=>new Promise(()=>{}),setInterval:()=>1,clearInterval(){},setTimeout:()=>1,matchMedia:()=>({matches:false}),addEventListener(){},scrollTo(){},Process3D:{dispose(){},mount(){mounted=true;return {setFrame(){},pause(){},reset(){}}}}};env.window=env;vm.createContext(env);
- for(const file of ['lab-model.js','equipment.js','photo-updates.js','asset-monitor.js','asset-ui.js','cause-core.js','cause-desk.js','studio.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),env,{filename:file});
+ for(const file of ['lab-model.js','equipment.js','photo-updates.js','asset-monitor.js','asset-ui.js','nu-investigation.js','nu-desk.js','studio.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),env,{filename:file});
  assert(html.length>100||html.includes('조사 자료 준비 중'),route+' must render');if(route.startsWith('process/')){assert(mounted);assert(html.includes('INTERACTIVE 3D'));assert(html.includes('사진 출처'));}
 }
 console.log('PASS: 13 routes render, equipment page binds, six process pages mount 3D and resolve photo credits without runtime errors.');
