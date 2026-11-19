@@ -16,3 +16,10 @@ for(const code of [401,402,403,429]){status=code;replyBody={error:{message:secre
 status=200;replyBody='<html>Sign in</html>';res=await api(req('/api/timely/check',{apiKey:secret}),{},fetcher);assert.equal((await res.json()).error.code,'TIMELY_NOT_JSON');
 const oldCalls=calls.length;res=await api(new Request('https://example.test/api/timely/check',{method:'POST',headers:{origin:'https://example.test','oai-authenticated-user-id':'test-user'},body:'x'.repeat(120000)}),{},fetcher);assert.equal(res.status,413);assert.equal(calls.length,oldCalls);
 console.log('PASS: authenticated same-origin routes, absent key, Timely Direct endpoint, model listing/filter, fixed role prompts, function calls/usage, bounded inputs, no secret echo and no retries.');
+
+const savedTimeout=AbortSignal.timeout;AbortSignal.timeout=undefined;
+status=200;replyBody={data:[{id:'gpt-4.1-mini'}]};
+res=await api(req('/api/timely/check',{apiKey:secret},{'oai-authenticated-user-id':'compat-test'}),{},fetcher);assert.equal(res.status,200);
+AbortSignal.timeout=savedTimeout;
+res=await api(req('/api/timely/check',{apiKey:secret},{'oai-authenticated-user-id':'redirect-test'}),{},async()=>new Response(null,{status:307,headers:{location:'https://other.test'}}));assert.equal((await res.json()).error.code,'TIMELY_REDIRECT');
+console.log('PASS: Worker compatibility without AbortSignal.timeout; redirects never receive credentials.');
