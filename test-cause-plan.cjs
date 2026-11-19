@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const data=JSON.parse(fs.readFileSync('dist/data/cause-study/cases.json','utf8'));
+async function test(){
+ let session={version:7,case_id:'A-001',step:3,baseline_ack:false,investigations:{'A-001':{checks:[],draft:{hypothesis:'shutter',action:'rf',reason:'관측 근거 기록',counter:'다른 가설 확인',prediction:'회복 여부를 비교'},attempts:[],active_attempt:null}}},html='',nodes={},saved;
+ const document={querySelector(s){if(!html.includes('id="'+s.slice(1)+'"'))return null;return nodes[s]||(nodes[s]={value:'',addEventListener(k,fn){this[k]=fn}})},querySelectorAll(){return []}};
+ const env={document,console,location:{},localStorage:{getItem:()=>JSON.stringify(session),setItem(k,v){saved=JSON.parse(v)}},fetch:async()=>({ok:true,json:async()=>data}),CauseCore:require('./dist/cause-core.js'),AssetMonitor:require('./dist/asset-monitor.js')};env.window=env;vm.createContext(env);vm.runInContext(fs.readFileSync('dist/cause-desk.js','utf8'),env);
+ const render=()=>{nodes={};html=env.CauseDesk.render({runs:[],save(){}},render);env.CauseDesk.bind({runs:[],save(){}},render)};render();await new Promise(r=>setImmediate(r));
+ const fill=()=>{for(const [k,v]of Object.entries(session.investigations['A-001'].draft))nodes['#cause-'+k].value=v};fill();nodes['#cause-plan-lock'].click();assert(html.includes('먼저 정상 기준'));assert.equal(saved.investigations['A-001'].attempts.length,0);
+ // Reload with prerequisite observations to exercise the actual click handlers.
+ session.baseline_ack=true;session.investigations['A-001'].checks=['rf','shutter','clock','metrology','context'];env.localStorage.getItem=()=>JSON.stringify(session);vm.runInContext(fs.readFileSync('dist/cause-desk.js','utf8'),env);render();await new Promise(r=>setImmediate(r));fill();nodes['#cause-plan-lock'].click();assert.equal(saved.investigations['A-001'].attempts.length,1);assert(!saved.investigations['A-001'].attempts[0].executed_at);assert.equal(saved.step,4);nodes['#cause-execute'].click();assert(saved.investigations['A-001'].attempts[0].executed_at);assert.equal(saved.investigations['A-001'].attempts[0].prediction,'회복 여부를 비교');assert(html.includes('미충족'));console.log('PASS: plan prerequisites, pre-result immutable plan snapshot, deliberate wrong action, result execution.');
+}test().catch(e=>{console.error(e);process.exitCode=1});

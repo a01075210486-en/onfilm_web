@@ -1,0 +1,30 @@
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const F=require('./dist/lab-model.js'),A=require('./dist/asset-monitor.js');
+const out=path.join(__dirname,'dist/data/cause-study');fs.mkdirSync(out,{recursive:true});
+const old=JSON.parse(fs.readFileSync(path.join(__dirname,'../pvd-simulation/collections/baseline-10000-v2-2026-11-19/baseline-recipe.json'),'utf8')).settings;
+const base={...old,pump:1800};let index=0;
+const avg=x=>x.reduce((a,b)=>a+b,0)/x.length,stat=x=>{const m=avg(x);return {mean:m,sd:Math.sqrt(x.reduce((a,b)=>a+(b-m)**2,0)/(x.length-1||1)),min:Math.min(...x),max:Math.max(...x)}};
+function gen(fault,seed=202611197){const cfg={...base,...fault};const r=F.generate(cfg,++index,seed);r.command_recipe={...base};return r}
+function metrics(r){return {mean_nm:r.metrics.mean_nm,NU_pct:r.metrics.U_pct,quality_pass:r.metrics.pass}}
+function summarize(rs){return {n:rs.length,mean_nm:stat(rs.map(r=>r.metrics.mean_nm)),NU_pct:stat(rs.map(r=>r.metrics.U_pct)),pass_n:rs.filter(r=>r.metrics.pass).length,inspection_flag_runs:rs.filter(r=>A.inspect(r).some(x=>x.status==='attention')).length}}
+const baselineRuns=Array.from({length:30},()=>gen({})),validationRuns=Array.from({length:100},()=>gen({}));
+const baseline={id:'BASE-7-A',settings:base,origin:'기존 10k 합성 후보의 배기 시간을660→1800s로 변경. 전역 최적값 아님.',purpose:'같은 가상 장비·고정 환경에서 원인 비교를 위한 참조 조건',reference:summarize(baselineRuns),validation:summarize(validationRuns),inspection_thresholds:{base_Torr:1e-5,pressure_error_mTorr:.2,reflected_fraction:.08,rpm_error:2,shutter_delay_s:10,clock_error_s:2,standard_error_nm:1,independent_error_nm:2},reference_quality:baselineRuns.map(r=>metrics(r)),validation_quality:validationRuns.map(r=>metrics(r)),unobserved:['실제 RGA·누설률','독립 게이지·실제 교정 이력','실제 Ψ/Δ·광학 잔차','다른 날짜·챔버·타깃 상태'],qualification:'동일 합성 모델의 참조·검증만 수행. 실장비 정상성·관리한계·인과 일반화 보증 아님.'};
+const cases=[],truth=[];const actions=['shutter','timer','rf','metrology'];
+// Cause type is private builder/evaluation input. Public records contain observation packets only.
+for(const [id,hidden] of [['A-001','shutter'],['A-002','timer'],['A-003','rf']]){
+ const hiddenConfig=hidden==='shutter'?{delay:150}:hidden==='timer'?{duration:1100}:{mismatch:.16};
+ const run=gen(hiddenConfig),start=run.stages.find(s=>s.stage===5).start_s;
+ function packets(r){const rows=r.readings.filter(x=>x.stage===5),st=r.stages.find(x=>x.stage===5),opening=rows.find(x=>x.shutter_open),mf=avg(rows.map(x=>x.RF_forward_W)),mr=avg(rows.map(x=>x.RF_reflected_W));
+ return {rf:{id:'RF-TRACE',name:'RF 전진·반사 기록',stage:4,values:{set_W:base.power,forward_W:mf,reflected_W:mr,reflected_fraction:mr/base.power},series:rows.filter((_,i)=>i%10===0).map(x=>({t_s:x.t_s,forward_W:x.RF_forward_W,reflected_W:x.RF_reflected_W})),source:'RF-GEN-01 / 동기 수집 기록',limits:'반사 증가만으로 전원·케이블·매칭 부품을 특정할 수 없음'},shutter:{id:'SHUTTER-FEEDBACK',name:'셔터 명령·개방 피드백',stage:5,values:{command_open_t_s:st.start_s,feedback_open_t_s:opening?.t_s??null,opening_delay_s:opening?opening.t_s-st.start_s:null,effective_exposure_s:r.observed.exposure_s},source:'SHUTTER-01 / 명령·가상 limit switch',limits:'피드백 센서 자체 이상은 이 사례에서 모사하지 않음'},clock:{id:'CLOCK-CROSSCHECK',name:'독립 시계 대조',stage:5,values:{recipe_duration_s:base.duration,timer_display_s:base.duration,independent_elapsed_s:st.end_s-st.start_s,error_s:base.duration-(st.end_s-st.start_s)},source:'TIMER-01 / 별도 가상 기준 시계',limits:'독립 시계는 합성 채널이며 실제 교정된 시계가 아님'},metrology:{id:'METROLOGY-CHECK',name:'표준·독립 두께 확인',stage:6,values:{standard_nominal_nm:100,standard_measured_nm:r.observed.standard_nm,independent_nm:r.observed.independent_nm,map_mean_nm:r.metrics.mean_nm},source:'ELLIP-01 / 표준·독립 측정 모사',limits:'실제 광학 모델 피팅은 미구현'},context:{id:'CONTEXT',name:'진공·압력·회전 대조',stage:2,values:{base_Torr:r.observed.base_Torr,pressure_SP:base.pressure,pressure_PV:r.observed.pressure_mTorr,rotation_SP:base.rpm,rotation_PV:r.observed.rpm},source:'배기 게이지 / APC / ROT 기록',limits:'MFC·좌표 고장은 이 집중 사례의 검증 범위에서 제외'}}}
+ const specimen={id,wafer_id:'W-'+id,brief:'평균 두께 감소. 셔터·타이머·RF·계측 가설 중 기록으로 구분하십시오.',initial:{...metrics(run),points:run.points.map(p=>({point_id:p.point_id,x_mm:p.x_mm,y_mm:p.y_mm,thickness_nm:p.thickness_nm}))},recipe:{...base},packets:packets(run),interventions:{}};
+ for(const action of actions){let corrected={...hiddenConfig};if(action==='shutter')corrected.delay=0;if(action==='timer')corrected.duration=base.duration;if(action==='rf')corrected.mismatch=base.mismatch;if(action==='metrology')corrected.bias=0;
+ const control=Array.from({length:10},()=>gen(hiddenConfig)),treated=Array.from({length:10},()=>gen(corrected));
+ const observation=r=>({wafer_id:'VERIFY-'+r.id,...metrics(r),packets:packets(r)});
+ const cs=summarize(control),ts=summarize(treated);specimen.interventions[action]={action,control:control.map(observation),treated:treated.map(observation),control_summary:cs,treated_summary:ts,comparison:'동일 합성 장비·고정 환경의 새 대조10장과 조치10장. 쌍별 같은 난수 복사는 사용하지 않음.',sequence_note:'각 조치는 원래 이상 상태에서 독립 비교. 이전 조치에 누적 적용되지 않음.'};
+ }
+ cases.push(specimen);truth.push({case_id:id,hidden_cause:hidden,config:hiddenConfig,evaluation_only:true});
+}
+const dataset={version:'7.0',simulation:true,model_version:'4.0',model_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,'dist/lab-model.js'))).digest('hex'),baseline,cases,total_generated_runs:index,scope:'평균 두께 감소의 셔터·타이머·RF·계측 경쟁 가설 검증',method:'원인 식별은 공개 관측만 이용하는 규칙 기반 근거 정리. LLM 호출·학습된 고장 분류기 아님.',assumptions:'오류 크기·임계값·증착 계수는 프로젝트 가정. 문헌은 장치·검사 경로의 정성 근거.',security_note:'교수자 정답 라벨은 배포하지 않음. 클라이언트 실습 자료이며 부정행위 방지용 보안 평가 환경은 아님.'};
+fs.writeFileSync(path.join(out,'cases.json'),JSON.stringify(dataset));
+const evalDir=path.join(__dirname,'../pvd-simulation/evaluation-only-cause-v7');fs.mkdirSync(evalDir,{recursive:true});fs.writeFileSync(path.join(evalDir,'truth.json'),JSON.stringify(truth,null,2));
+console.log(JSON.stringify({runs:index,baseline:baseline.reference,validation:baseline.validation,cases:cases.map(c=>({id:c.id,initial:c.initial.mean_nm,NU:c.initial.NU_pct}))},null,2));
