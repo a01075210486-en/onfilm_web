@@ -1,0 +1,12 @@
+const fs=require('fs');
+let p='dist/index.html',s=fs.readFileSync(p,'utf8');
+if(!s.includes('data-page="agents"'))s=s.replace('<a data-page="equipment"','<a data-page="agents" href="#/agents">멀티 에이전트</a><a data-page="equipment"');
+if(!s.includes('agents.css'))s=s.replace('</head>','<link rel="stylesheet" href="agents.css?v=15.0"></head>');
+if(!s.includes('agent-knowledge.js'))s=s.replace('<script src="studio.js', '<script src="agent-knowledge.js?v=15.0"></script><script src="process-agents.js?v=15.0"></script><script src="agent-desk.js?v=15.0"></script><script src="studio.js');
+s=s.replace('studio.js?v=12.0','studio.js?v=15.0').replace('nu-desk.js?v=14.0','nu-desk.js?v=15.0');fs.writeFileSync(p,s);
+p='dist/studio.js';s=fs.readFileSync(p,'utf8');
+if(!s.includes("page==='agents'?AgentDesk.render"))s=s.replace("$('#view').innerHTML=page==='investigate'?", "$('#view').innerHTML=page==='agents'?AgentDesk.render({save},parts[1]):page==='investigate'?");
+if(!s.includes("if(page==='agents')AgentDesk.bind"))s=s.replace("bind();if(page==='home'", "bind();if(page==='agents')AgentDesk.bind({save},render);if(page==='home'");fs.writeFileSync(p,s);
+p='dist/nu-desk.js';s=fs.readFileSync(p,'utf8');
+if(!s.includes('원인 후보를 전문가로 검토'))s=s.replace('${runButton()}<button id="nu-export"','${runButton()}<a class="btn" href="#/agents">원인 후보를 전문가로 검토</a><button id="nu-export"');fs.writeFileSync(p,s);
+p='test-routes.cjs';s=fs.readFileSync(p,'utf8').replace("'home','investigate'","'home','agents','agents/1','agents/2','agents/3','agents/4','agents/5','agents/6','investigate'");if(!s.includes("'agent-knowledge.js'"))s=s.replace("'equipment-desk.js','studio.js'","'equipment-desk.js','agent-knowledge.js','process-agents.js','agent-desk.js','studio.js'");s=s.replace('16 routes render','23 routes render');fs.writeFileSync(p,s);

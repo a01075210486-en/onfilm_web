@@ -1,12 +1,12 @@
 ﻿const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const routes=['home','investigate','equipment','equipment/ROT-01','equipment/SHIELD-01','equipment-legacy','process/loading','process/vacuum','process/argon','process/plasma','process/deposition','process/metrology','lab','analysis','optimize','guide'];
+const routes=['home','agents','agents/1','agents/2','agents/3','agents/4','agents/5','agents/6','investigate','equipment','equipment/ROT-01','equipment/SHIELD-01','equipment-legacy','process/loading','process/vacuum','process/argon','process/plasma','process/deposition','process/metrology','lab','analysis','optimize','guide'];
 for(const route of routes){
  let html='',mounted=false;const nodes={};const node=()=>({querySelector(){return null},setAttribute(){},innerHTML:'',addEventListener(){},classList:{toggle(){}},style:{},dataset:{},textContent:''});
  const view=node();Object.defineProperty(view,'innerHTML',{set(v){html=v},get(){return html}});
  const document={querySelector(sel){if(sel==='#view')return view;if(sel.startsWith('#')&&!html.includes('id="'+sel.slice(1)+'"'))return null;return nodes[sel]||(nodes[sel]=node())},querySelectorAll(){return []},createElement:node,body:{append(){}}};
  const env={console,document,location:{hash:'#/'+route},localStorage:{getItem:()=>null},fetch:()=>new Promise(()=>{}),setInterval:()=>1,clearInterval(){},setTimeout:()=>1,matchMedia:()=>({matches:false}),addEventListener(){},scrollTo(){},Process2D:{dispose(){},mount(){mounted=true;return {setFrame(){},pause(){},reset(){}}}}};env.window=env;vm.createContext(env);
- for(const file of ['lab-model.js','equipment.js','process-2d.js','photo-updates.js','asset-monitor.js','asset-ui.js','nu-investigation.js','nu-lifecycle.js','wafer-map.js','nu-desk.js','equipment-checks.js','equipment-desk.js','studio.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),env,{filename:file});
+ for(const file of ['lab-model.js','equipment.js','process-2d.js','photo-updates.js','asset-monitor.js','asset-ui.js','nu-investigation.js','nu-lifecycle.js','wafer-map.js','nu-desk.js','equipment-checks.js','equipment-desk.js','agent-knowledge.js','process-agents.js','agent-desk.js','studio.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),env,{filename:file});
  assert(html.length>100||html.includes('조사 자료 준비 중'),route+' must render');if(route.startsWith('process/')){assert(html.includes('2D MOTION'));assert(html.includes('process-illustration'));assert(html.includes('사진 출처'));}
 }
-console.log('PASS: 16 routes render, equipment page binds, six process pages render 2D motion and resolve photo credits without runtime errors.');
+console.log('PASS: 23 routes render, equipment page binds, six process pages render 2D motion and resolve photo credits without runtime errors.');
 
