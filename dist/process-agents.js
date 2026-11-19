@@ -20,7 +20,8 @@ function adapter(context,N,E,trace=[]){
  if(name==='search_equipment_knowledge')output={retrieval:'로컬 키워드 검색',documents:K.search(String(args.query||'').slice(0,300),stage)};
  if(name==='get_maintenance_history'){
   const ids=E.assets.filter(a=>a.stage===stage).map(a=>a.id);if(stage===6)ids.push('ELLIP-01');
-  output={events:(r.history||[]).filter(e=>ids.includes(e.asset)||e.asset==='CHAMBER-A'||N.actions.find(a=>a[0]===e.asset)&&E.assets.some(a=>a.stage===stage&&a.action===e.asset)).slice(-8).map(e=>({run:e.run,asset:e.asset,text:e.text,type:e.type||'record'})),note:'이력은 가설 수립의 단서이며 현재 고장 정답이 아닙니다.'};
+  const manual_notes=E.assets.filter(a=>a.stage===stage).map(a=>({asset:a.id,record:context.equipment_notes?.[r.id+'/'+a.id]})).filter(x=>x.record).map(x=>({asset:x.asset,memo:String(x.record.memo||'').slice(0,2000),points:Object.fromEntries(Object.entries(x.record.points||{}).filter(([,v])=>['pending','suspected','no_finding','more'].includes(v))),source:'사용자 수동 점검 메모 · 실제 검사 수행 여부는 별도 확인'}));
+  output={events:(r.history||[]).filter(e=>ids.includes(e.asset)||e.asset==='CHAMBER-A'||N.actions.find(a=>a[0]===e.asset)&&E.assets.some(a=>a.stage===stage&&a.action===e.asset)).slice(-8).map(e=>({run:e.run,asset:e.asset,text:e.text,type:e.type||'record'})),manual_notes,note:'이력은 가설 수립의 단서이며 현재 고장 정답이 아닙니다.'};
  }
  trace.push({id:'T'+(trace.length+1),tool:name,arguments:clone(args),result:clone(output)});return output;};return {invoke};
 }
