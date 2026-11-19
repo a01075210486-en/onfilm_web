@@ -1,0 +1,18 @@
+from pathlib import Path
+p=Path('dist/nu-desk.js');s=p.read_text(encoding='utf-8').replace("${findings[0]?.action===a[0]?'selected':''}","${(state.proposedAction||findings[0]?.action)===a[0]?'selected':''}")
+s=s.replace("state.selected=e.target.value;message='';persist();refresh()", "state.selected=e.target.value;state.proposedAction=null;message='';persist();refresh()")
+s=s.replace('state.machine=N.repair(state.machine,action,state.sequence);addRun({parent,action});','state.machine=N.repair(state.machine,action,state.sequence);state.proposedAction=null;addRun({parent,action});')
+s=s.replace('<b>점검 후보: ${esc(x.asset)}</b>', '<b>점검 후보: ${esc(x.asset)}</b> <a class="link" href="#/equipment/${x.action===\'metrology\'?\'XY-STAGE-01\':x.asset.split(\' / \')[0]}">장비 점검 부위 ↗</a>')
+s=s.replace('return {home,render,bind};', '''function equipmentContext(){return {run:current(),reference:reference(),runs:state.runs,machine:state.machine}}
+function selectEquipmentRun(id){if(!state.runs.some(r=>r.id===id))return false;state.selected=id;state.proposedAction=null;persist();return true}
+function inspectEquipmentStage(stage){const r=current();if(!r||stage<1||stage>6)return false;if(!r.checked.includes(stage))r.checked.push(stage);persist();return true}
+function prepareEquipmentAction(stage,action){if(!NUInvestigation.actions.some(a=>a[0]===action))return false;state.stage=stage;state.proposedAction=action;persist();return true}
+return {home,render,bind,equipmentContext,selectEquipmentRun,inspectEquipmentStage,prepareEquipmentAction};''')
+p.write_text(s,encoding='utf-8')
+p=Path('dist/studio.js');s=p.read_text(encoding='utf-8').replace("page==='equipment'?AssetUI.render({runs,selected})", "page==='equipment'?EquipmentDesk.render({save},parts[1]):page==='equipment-legacy'?AssetUI.render({runs,selected})")
+s=s.replace("if(page==='equipment')AssetUI.bind", "if(page==='equipment')EquipmentDesk.bind({save},render);if(page==='equipment-legacy')AssetUI.bind")
+p.write_text(s,encoding='utf-8')
+p=Path('dist/index.html');s=p.read_text(encoding='utf-8').replace('studio.css?v=9.0','studio.css?v=10.0').replace('NU DESK / v9','NU DESK / v10').replace('<script src="nu-desk.js?v=9.0"></script>','<script src="nu-desk.js?v=10.0"></script><script src="equipment-checks.js?v=10.0"></script><script src="equipment-desk.js?v=10.0"></script>').replace('studio.js?v=9.0','studio.js?v=10.0');p.write_text(s,encoding='utf-8')
+p=Path('test-routes.cjs');s=p.read_text(encoding='utf-8').replace("'equipment','process/loading'", "'equipment','equipment/ROT-01','equipment/SHIELD-01','equipment-legacy','process/loading'").replace("'nu-desk.js','studio.js'", "'nu-desk.js','equipment-checks.js','equipment-desk.js','studio.js'").replace('13 routes render','16 routes render');p.write_text(s,encoding='utf-8')
+p=Path('dist/studio.css');p.write_text(p.read_text(encoding='utf-8')+'''\n.equipment-context{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}.equipment-context label{display:flex;gap:12px;align-items:center}.equipment-points{display:grid;gap:12px}.equipment-points article{padding:18px;border:1px solid #dce4ee;border-radius:12px;background:#fafcff}.equipment-points p{margin:10px 0}.equipment-points label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.equipment-memo{display:block;margin:20px 0}.equipment-memo textarea{display:block;width:100%;padding:12px;margin-top:10px;border:1px solid #ccd8e7;border-radius:10px;font:inherit}.asset-detail details{margin-top:20px}.asset-detail h3{margin-top:24px}.asset-detail .actions{flex-wrap:wrap}@media(max-width:700px){.equipment-context label{flex-direction:column;align-items:flex-start}.equipment-points .selector{max-width:100%}}
+''',encoding='utf-8')
