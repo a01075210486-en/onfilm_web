@@ -1,0 +1,98 @@
+[
+  {
+    "file": "loading-motion.svg",
+    "stage": 1,
+    "type": "original animated SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "accb8b09934e536fae7f220511fe1524dc2b7e4cc5cea8fdd6e0d2e8a68694cd"
+  },
+  {
+    "file": "loading-static.svg",
+    "stage": 1,
+    "type": "original static SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "a19ca826917e8735dd978e8495b7526065e174a0156ad44e1b4fc8833048a6b0"
+  },
+  {
+    "file": "vacuum-motion.svg",
+    "stage": 2,
+    "type": "original animated SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "b54b210cfc9d854d9e15f497d8bd13fee0a17db2e9b3244bb6f8d883d6cd8fe3"
+  },
+  {
+    "file": "vacuum-static.svg",
+    "stage": 2,
+    "type": "original static SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "08d786c84fe6e32310698b0a7d9ce967ca4466e46e2189431376a013e35e0004"
+  },
+  {
+    "file": "argon-motion.svg",
+    "stage": 3,
+    "type": "original animated SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "c20b2589e2d33fcfea55e1fb51ea3f8ee92e8c2cbf15bce00577aa1ec9cff384"
+  },
+  {
+    "file": "argon-static.svg",
+    "stage": 3,
+    "type": "original static SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "679aba10b898038292eea8f5594cacffd3a3d004e8a181ae5d57e69182e0f709"
+  },
+  {
+    "file": "plasma-motion.svg",
+    "stage": 4,
+    "type": "original animated SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "06dfa53c6e9648fd20059f6389c890f85bcd74b6c17b69781f6a6520d74393c8"
+  },
+  {
+    "file": "plasma-static.svg",
+    "stage": 4,
+    "type": "original static SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "969942f2b4ab63d3c0ea9f8bb7394427de4d1a02596040af8caab936ee9f4d9f"
+  },
+  {
+    "file": "deposition-motion.svg",
+    "stage": 5,
+    "type": "original animated SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "147dceca4016c7d697046db459dc9441d828e846854e1a1cdd39a0f26fab4eb1"
+  },
+  {
+    "file": "deposition-static.svg",
+    "stage": 5,
+    "type": "original static SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "24ec35a6deff0ade8b8a6fd04eee294ddbdabd5923ada9f4ef86ba06a12977b3"
+  },
+  {
+    "file": "metrology-motion.svg",
+    "stage": 6,
+    "type": "original animated SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "27468822feb24daccf8f5780af78a1dbb24bd69a5cf9e8ceba2dd1e27516bebf"
+  },
+  {
+    "file": "metrology-static.svg",
+    "stage": 6,
+    "type": "original static SVG",
+    "author": "ONFILM project",
+    "note": "Original educational drawing; not to scale, not an equipment photograph",
+    "sha256": "776d47e954456e9d6ce0248e7a3b7eace58c2cd36604897b679d1a0066afee68"
+  }
+]
