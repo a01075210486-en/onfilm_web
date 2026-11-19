@@ -1,12 +1,12 @@
 ﻿const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const routes=['home','process/loading','process/vacuum','process/argon','process/plasma','process/deposition','process/metrology','lab','analysis','optimize','guide'];
+const routes=['home','equipment','process/loading','process/vacuum','process/argon','process/plasma','process/deposition','process/metrology','lab','analysis','optimize','guide'];
 for(const route of routes){
  let html='',mounted=false;const nodes={};const node=()=>({addEventListener(){},classList:{toggle(){}},style:{},dataset:{},textContent:''});
  const view=node();Object.defineProperty(view,'innerHTML',{set(v){html=v},get(){return html}});
  const document={querySelector(sel){if(sel==='#view')return view;if(sel.startsWith('#')&&!html.includes('id="'+sel.slice(1)+'"'))return null;return nodes[sel]||(nodes[sel]=node())},querySelectorAll(){return []},createElement:node,body:{append(){}}};
  const env={console,document,location:{hash:'#/'+route},localStorage:{getItem:()=>null},fetch:()=>new Promise(()=>{}),setInterval:()=>1,clearInterval(){},setTimeout:()=>1,matchMedia:()=>({matches:false}),addEventListener(){},scrollTo(){},Process3D:{dispose(){},mount(){mounted=true;return {setFrame(){},pause(){},reset(){}}}}};env.window=env;vm.createContext(env);
- for(const file of ['lab-model.js','equipment.js','photo-updates.js','studio.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),env,{filename:file});
+ for(const file of ['lab-model.js','equipment.js','photo-updates.js','asset-monitor.js','asset-ui.js','studio.js'])vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),env,{filename:file});
  assert(html.length>100,route+' must render');if(route.startsWith('process/')){assert(mounted);assert(html.includes('INTERACTIVE 3D'));assert(html.includes('사진 출처'));}
 }
-console.log('PASS: 11 routes render, six process pages mount 3D and resolve photo credits without runtime errors.');
+console.log('PASS: 12 routes render, equipment page binds, six process pages mount 3D and resolve photo credits without runtime errors.');
 
