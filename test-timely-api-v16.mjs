@@ -26,3 +26,10 @@ console.log('PASS: Worker compatibility without AbortSignal.timeout; redirects n
 
 let attempts=0;res=await api(req('/api/timely/turn',{...turn,apiKey:secret},{'oai-authenticated-user-id':'param-test'}),{},async(url,opt)=>{attempts++;const p=JSON.parse(opt.body);if(attempts===1){assert.equal(p.max_tokens,900);return new Response(JSON.stringify({error:{param:'max_tokens',message:'Unsupported parameter max_tokens'}}),{status:400});}assert.equal(p.max_completion_tokens,900);assert.equal(p.max_tokens,undefined);return new Response(JSON.stringify({choices:[{message:{role:'assistant',content:'{}'}}]}));});assert.equal(res.status,200);assert.equal(attempts,2);
 console.log('PASS: model token parameter compatibility and single correction only for rejected parameter.');
+
+for(const id of ['gpt-5-mini','gpt-5.4-mini','gpt-6-luna','gpt-6.1-sol']){
+ let body;res=await api(req('/api/timely/turn',{...turn,model:id,apiKey:secret},{'oai-authenticated-user-id':'modern-'+id}),{},async(url,opt)=>{body=JSON.parse(opt.body);return new Response(JSON.stringify({model:id,choices:[{message:{role:'assistant',content:'{}'}}]}));});
+ assert.equal(res.status,200);assert.equal(body.model,id);assert.equal(body.reasoning_effort,'low');assert.equal(body.max_completion_tokens,2048);assert.equal((await res.json()).model,id);
+}
+let effortAttempts=0;res=await api(req('/api/timely/turn',{...turn,model:'gpt-6-luna',apiKey:secret},{'oai-authenticated-user-id':'effort-test'}),{},async(url,opt)=>{effortAttempts++;const b=JSON.parse(opt.body);if(effortAttempts===1)return new Response(JSON.stringify({error:{param:'reasoning_effort'}}),{status:400});assert.equal(b.reasoning_effort,undefined);return new Response(JSON.stringify({choices:[{message:{role:'assistant',content:'{}'}}]}));});assert.equal(res.status,200);assert.equal(effortAttempts,2);
+console.log('PASS: GPT-5/6 model IDs preserved, bounded reasoning budgets, low effort and one rejected-option correction.');
