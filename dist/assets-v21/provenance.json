@@ -1,0 +1,11 @@
+{
+ "type":"AI-generated educational equipment illustrations",
+ "generator":"built-in image_gen",
+ "date":"2026-11-20",
+ "files":["loading.webp","vacuum.webp","argon.webp","plasma.webp","deposition.webp","metrology.webp"],
+ "originals":"outputs/atlas-v21/*.png in the source project",
+ "prompts":"outputs/atlas-v21/prompts.json in the source project",
+ "web_preparation":"Aspect-preserving resize to 1200x800 and WebP encoding; no crop, compositing or retouching.",
+ "disclosure":"These are generated structure illustrations of fictional equipment, not documentary photographs, calibrated geometry, engineering drawings or evidence of actual experiments.",
+ "review":"Design and equipment review agents inspected all six assets. Vacuum gauge is illustrative; violet glow is not thickness or material flux."
+}
