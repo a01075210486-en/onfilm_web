@@ -3,3 +3,5 @@
 !.env.example
 .sites-runtime/
 node_modules/
+.cloudflare-build/
+.wrangler/

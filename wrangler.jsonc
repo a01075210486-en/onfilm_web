@@ -1,0 +1,12 @@
+{
+  "name": "onfilm-web",
+  "main": ".cloudflare-build/worker.mjs",
+  "compatibility_date": "2026-11-20",
+  "build": { "command": "node scripts/build-cloudflare.mjs" },
+  "assets": {
+    "directory": ".cloudflare-build/public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/favicon.ico"]
+  },
+  "vars": { "TIMELY_MODEL": "gpt-4.1-mini" }
+}
