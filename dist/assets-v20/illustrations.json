@@ -1,0 +1,98 @@
+[
+  {
+    "file": "loading-motion.svg",
+    "stage": 1,
+    "author": "ONFILM project",
+    "type": "original animated SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "fffc9fe11c92fad99be57e0cbb3aaf1cda50f31dac72ac75cf27236f3c99746c"
+  },
+  {
+    "file": "loading-static.svg",
+    "stage": 1,
+    "author": "ONFILM project",
+    "type": "original static SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "9dc15946d25bb8966d25b968357c2e1da1520386b685a545b03297f9165c5e43"
+  },
+  {
+    "file": "vacuum-motion.svg",
+    "stage": 2,
+    "author": "ONFILM project",
+    "type": "original animated SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "26138d4ed8253aeb1087280e131c699b773cbb11d85c14f79ae75dea5b96dc42"
+  },
+  {
+    "file": "vacuum-static.svg",
+    "stage": 2,
+    "author": "ONFILM project",
+    "type": "original static SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "aa419cdb93b3d7da163299e7ff2c4650517116bab06310b15b257bbd8bc0cee2"
+  },
+  {
+    "file": "argon-motion.svg",
+    "stage": 3,
+    "author": "ONFILM project",
+    "type": "original animated SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "a518f0f054ed99230bd90188ec83262aa8e7365140ca330bea40237ab7920760"
+  },
+  {
+    "file": "argon-static.svg",
+    "stage": 3,
+    "author": "ONFILM project",
+    "type": "original static SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "b3d875950d3e2a34910cdd088c279a6e377e380fd5a71e5648c8e0dd9ded84db"
+  },
+  {
+    "file": "plasma-motion.svg",
+    "stage": 4,
+    "author": "ONFILM project",
+    "type": "original animated SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "be924e27558026d2d91b8aff45183af7ed2f0ce7053e11f6dbc9a9060c4873b0"
+  },
+  {
+    "file": "plasma-static.svg",
+    "stage": 4,
+    "author": "ONFILM project",
+    "type": "original static SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "b51ca071ecf85c959c3c78a4cc61e27b65b6db84c81bea1779951b5e0c55ec6c"
+  },
+  {
+    "file": "deposition-motion.svg",
+    "stage": 5,
+    "author": "ONFILM project",
+    "type": "original animated SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "7885f79142efa87c3678b7c902d977723fcc1197c1eb6d808331addfc05d0ad6"
+  },
+  {
+    "file": "deposition-static.svg",
+    "stage": 5,
+    "author": "ONFILM project",
+    "type": "original static SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "9e5917be1e2cd6fa0c3acd845915936db38b0fa52eaaf069ffa8fc973c8a340b"
+  },
+  {
+    "file": "metrology-motion.svg",
+    "stage": 6,
+    "author": "ONFILM project",
+    "type": "original animated SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "c162659d819182aa9885f468468f3d51952e68b09290e40430b39dcbea372420"
+  },
+  {
+    "file": "metrology-static.svg",
+    "stage": 6,
+    "author": "ONFILM project",
+    "type": "original static SVG",
+    "note": "Educational cross section; geometry, particle density and speed are illustrative, not a physical simulation.",
+    "sha256": "a3c0d10734a749e6c70e6b5a8fed2eb579f16b82e45641514f7f0c3665052bf2"
+  }
+]
