@@ -36,3 +36,18 @@ d=await res.json();assert.equal(d.message.tool_calls[0].id,'fc_1');assert.deepEq
 let nextPayload;res=await api(req('/api/timely/turn',{...turn,model:'gpt-6.1-sol',apiKey:secret,final:true,messages:[...turn.messages,d.message,{role:'tool',tool_call_id:'fc_1',content:'{"normal":false}'}]},{'oai-authenticated-user-id':'state-next'}),{},async(url,opt)=>{nextPayload=JSON.parse(opt.body);return new Response(JSON.stringify({output:[{type:'message',role:'assistant',phase:'final_answer',content:[{type:'output_text',text:'{}'}]}],status:'completed'}));});assert.equal(res.status,200);assert.deepEqual(nextPayload.input.slice(1,3),responseOutput);assert.deepEqual(nextPayload.input[3],{type:'function_call_output',call_id:'fc_1',output:'{"normal":false}'});assert.equal(nextPayload.tool_choice,'none');
 let failureCalls=0;res=await api(req('/api/timely/turn',{...turn,model:'gpt-6.1-sol',apiKey:secret},{'oai-authenticated-user-id':'modern-failure'}),{},async()=>{failureCalls++;return new Response(JSON.stringify({error:{param:'reasoning',code:'unsupported_parameter',message:secret}}),{status:400});});assert.equal(res.status,400);assert.equal(failureCalls,1);const errorText=await res.text();assert(errorText.includes('/responses'));assert(!errorText.includes(secret));
 console.log('PASS: GPT-5/6 Responses routing, flat function tools, stateless encrypted item replay, final tool suppression, bounded output, usage and no automatic generation retry.');
+
+for(const [body,type,expected] of [
+ [{error:'FORBIDDEN',message:'IP address blocked',code:403},'application/json','TIMELY_IP_DENIED'],
+ [{error:{message:'Model access denied'}},'application/json','TIMELY_MODEL_DENIED'],
+ ['<html>Cloudflare error code: 1010</html>','text/html','TIMELY_EDGE_BLOCKED'],
+ [{error:'FORBIDDEN',message:secret},'application/json','TIMELY_403']
+]){
+ let attempts=0;
+ const r=await api(req('/api/timely/check',{apiKey:secret},{'oai-authenticated-user-id':'diagnostic-'+expected}),{},async(url,opt)=>{
+  attempts++;assert.equal(opt.headers['user-agent'],'ONFILM-Timely/1.0');assert.equal(opt.headers.accept,'application/json');assert.equal(opt.headers['content-type'],undefined);
+  return new Response(typeof body==='string'?body:JSON.stringify(body),{status:403,headers:{'content-type':type}});
+ });
+ assert.equal(r.status,403);const result=await r.json();assert.equal(result.error.code,expected);assert(!JSON.stringify(result).includes(secret));assert.equal(attempts,1);
+}
+console.log('PASS: explicit server identity, gateway/edge/IP/model error distinction, no credential echo, no retries.');

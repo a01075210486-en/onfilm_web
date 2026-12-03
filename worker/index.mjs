@@ -60,25 +60,40 @@ function providerError(status){const messages={400:'Timely가 모델 또는 요�
 async function timelyFetch(path,init,fetcher){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),55000);
- try{return await fetcher(TIMELY_BASE+path,{...init,redirect:'manual',signal:controller.signal});}
+ // Identify server requests explicitly; do not inherit a library/default Worker user agent.
+ const headers=new Headers(init.headers);
+ headers.set('accept','application/json');
+ headers.set('user-agent','ONFILM-Timely/1.0');
+ try{return await fetcher(TIMELY_BASE+path,{...init,headers:Object.fromEntries(headers),redirect:'manual',signal:controller.signal});}
  finally{clearTimeout(timer);}
 }
 async function upstream(path,key,init,fetcher=fetch){let response;
- try{response=await timelyFetch(path,{...init,headers:{'content-type':'application/json',authorization:'Bearer '+key}},fetcher);}
+ try{response=await timelyFetch(path,{...init,headers:{...(init.body?{'content-type':'application/json'}:{}),authorization:'Bearer '+key}},fetcher);}
  catch(e){const timeout=e?.name==='TimeoutError'||e?.name==='AbortError';
  const detail=typeof e?.cause?.code==='string'&&/^[A-Z_0-9]{1,50}$/.test(e.cause.code)?e.cause.code:(e?.name==='TypeError'?'TYPE_ERROR':'FETCH_FAILED');
  console.error(JSON.stringify({event:'timely_connection',path,code:timeout?'TIMELY_TIMEOUT':'TIMELY_NETWORK',detail}));
  throw new ApiError(timeout?'TIMELY_TIMEOUT':'TIMELY_NETWORK',timeout?'Timely 응답 시간이 초과되었습니다. 자동 재시도하지 않습니다.':'Timely 연결 실패 ('+detail+'). 잠시 후 연결 확인을 다시 눌러 주세요.',timeout?504:502);}
  if(response.status>=300&&response.status<400){await response.body?.cancel();throw new ApiError('TIMELY_REDIRECT','Timely API가 이동 응답을 반환했습니다. 인증키 보호를 위해 자동 전달하지 않았습니다.',502);}
  if(!response.ok){
- let info={};try{info=await response.json();}catch{}
- const raw=String(info.error?.message||'');
+ let info={},errorBody='';try{errorBody=await response.text();info=JSON.parse(errorBody);}catch{}
+ // Timely's gateway also returns {error: 'FORBIDDEN', message: '...', code: 403}.
+ const raw=String(info.error?.message||info.message||'');
  const allowed=['max_completion_tokens','max_tokens','response_format','reasoning_effort','tools','tool_choice','messages','model','reasoning','max_output_tokens','input'];
  const param=allowed.includes(info.error?.param)?info.error.param:allowed.find(x=>raw.includes(x));
  const err=providerError(response.status);
+ if(response.status===403){
+  if(/(?:cloudflare|cf-ray|challenge-platform|error code:\s*10\d\d)/i.test(errorBody)){
+   err.code='TIMELY_EDGE_BLOCKED';err.message='Timely 앞단 보안 필터가 앱 서버의 요청을 차단했습니다. 모델 권한 오류로 확인된 것은 아닙니다. Timely 운영자에게 서버 API 요청 차단을 확인해 달라고 요청하세요.';
+  }else if(/(?:ip[ _-]?(?:address|restriction|allow|denied|blocked)|허용.{0,12}IP|IP.{0,12}(?:제한|차단))/i.test(raw)){
+   err.code='TIMELY_IP_DENIED';err.message='Timely 스페이스의 IP 제한으로 앱 서버가 거절되었습니다. 스페이스 관리자에게 서버 공인 IPv4 허용 설정을 요청하세요.';
+  }else if(/(?:model|모델)/i.test(raw)){
+   err.code='TIMELY_MODEL_DENIED';err.message='Timely가 모델 사용 권한을 거절했습니다. 스페이스·소속 그룹의 OpenAI 모델 허용 설정을 확인하세요.';
+  }
+ }
  if(response.status===400&&param){err.param=param;err.message+=' (거절된 항목: '+param+')';}
- const safeCode=String(info.error?.code||info.error?.type||'').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,60);
- console.error(JSON.stringify({event:'timely_rejected',path,status:response.status,param:param||null,provider_code:safeCode}));
+ const candidate=String(info.error?.code||info.error?.type||(typeof info.error==='string'?info.error:'')||'');
+ const safeCode=candidate.includes(key)?'':candidate.replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,60);
+ console.error(JSON.stringify({event:'timely_rejected',path,status:response.status,param:param||null,provider_code:safeCode,category:err.code,response_format:/json/i.test(response.headers.get('content-type')||'')?'json':'other'}));
  err.message+=' ['+path+(safeCode?' / '+safeCode:'')+']';
  throw err;
 }
